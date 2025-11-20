@@ -3,30 +3,19 @@ package com.example.androidworkmanager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import android.content.Context
-import java.io.File
 import kotlin.random.Random
-import android.os.Handler
-import android.widget.Toast
-import android.os.Looper
+import android.util.Log
 
 class WorkerA(val context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
-
-        val filename = "numbers.txt"
         try {
+            val numbers = List(10) { Random.nextInt(1, 101) }
 
-            val numbers = IntArray(10) { Random.nextInt(1, 101) }
+            CacheFile.create(context)
+            CacheFile.write(numbers, context)
 
-            File.createTempFile(filename, null, context.cacheDir)
-
-            context.openFileOutput(filename, Context.MODE_PRIVATE).use {
-                it.write(numbers.joinToString(",").toByteArray())
-            }
-
-            Handler(Looper.getMainLooper()).postDelayed({
-                Toast.makeText(applicationContext, "Данные сгенерированы", Toast.LENGTH_SHORT)
-                    .show()
-            }, 2000)
+            WorkerNotify.sendNotify("Данные сгенерированы", 1, context)
+            Log.d("WorkManger", "WorkerA finished!")
 
             return Result.success()
         }catch (e: Exception){
